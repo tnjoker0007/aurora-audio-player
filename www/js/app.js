@@ -1,173 +1,150 @@
 /* ==========================================================================
-   TJ AUDIO PLAYER — MASTER ENTRY POINT (POWERAMP V1013 CLASS STRUCTURE)
+   TJ AUDIO PLAYER — MASTER APPLICATION ENTRY POINT
+   Reference Architecture: Poweramp v1013 Independent Re-implementation
    ========================================================================== */
 
-import { TJKnob } from "./ui/TJKnob.js";
+import { TJRotaryKnob } from "./ui/TJRotaryKnob.js";
 import { UIComponents } from "./ui/UIComponents.js";
 import { ViewManager } from "./ui/ViewManager.js";
 import { AudioEngine } from "./audio/AudioEngine.js";
 import { Equalizer } from "./audio/Equalizer.js";
-import { AutoEQManager } from "./dsp/AutoEQManager.js";
-import { RoutePresetManager } from "./dsp/RoutePresetManager.js";
+import { EqualizerController } from "./equalizer/EqualizerController.js";
 import { LibraryManager } from "./library/LibraryManager.js";
 import { PlayerController } from "./player/PlayerController.js";
 import { QueueManager } from "./player/QueueManager.js";
-import { SleepTimer } from "./player/SleepTimer.js";
+import { SleepTimerController } from "./player/SleepTimerController.js";
+import { SearchController } from "./search/SearchController.js";
+import { AudioVisualizer } from "./visualizer/AudioVisualizer.js";
+import { SettingsController } from "./settings/SettingsController.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  console.log("[TJ] Initializing Poweramp-Mapped Application Shell...");
+  console.log("[TJ] Initializing Reference-Faithful TJ Audio Player Shell...");
 
-  // 1. Core Subsystems
+  // 1. Core Controllers
   const viewManager = new ViewManager();
   const audioEngine = new AudioEngine();
   const queueManager = new QueueManager();
   const equalizer = new Equalizer(audioEngine);
-  const autoEQManager = new AutoEQManager(equalizer);
-  const routePresetManager = new RoutePresetManager(equalizer);
-  const sleepTimer = new SleepTimer(audioEngine);
-  const playerController = new PlayerController(audioEngine, queueManager);
+  const equalizerController = new EqualizerController(equalizer, audioEngine);
+  const playerController = new PlayerController(audioEngine, queueManager, viewManager);
 
-  // 2. Hardware Rotary Knobs
+  // 2. Hardware Rotary Knobs (True Angular atan2 Tracking)
   const knobs = {};
   document.querySelectorAll(".tj-knob").forEach((el) => {
     const param = el.dataset.param;
-    knobs[param] = new TJKnob(el, (p, val) => {
-      console.log(`[Knob] ${p} -> ${val}`);
-      if (p === "preamp") {
-        equalizer.preampGain = val;
-        audioEngine.setNativePreamp(val);
-        document.getElementById("valPreamp").innerText = `${val > 0 ? "+" : ""}${val.toFixed(1)} dB`;
-      } else if (p === "bass") {
+    knobs[param] = new TJRotaryKnob(el, (p, val) => {
+      console.log(`[RotaryKnob] ${p} -> ${val}`);
+      if (p === "bass") {
         audioEngine.setNativeBass(val);
-        document.getElementById("valBass").innerText = `${val > 0 ? "+" : ""}${val.toFixed(1)} dB`;
+        const elVal = document.getElementById("valBass");
+        if (elVal) elVal.innerText = `${Math.round(val)}%`;
       } else if (p === "treble") {
         audioEngine.setNativeTreble(val);
-        document.getElementById("valTreble").innerText = `${val > 0 ? "+" : ""}${val.toFixed(1)} dB`;
+        const elVal = document.getElementById("valTreble");
+        if (elVal) elVal.innerText = `${Math.round(val)}%`;
       } else if (p === "balance") {
         audioEngine.setNativeBalance(val);
-        document.getElementById("valBalance").innerText = val === 0 ? "C" : val < 0 ? `L${Math.abs(val)}` : `R${val}`;
-      } else if (p === "width") {
+        const elVal = document.getElementById("valBalance");
+        if (elVal) elVal.innerText = val === 0 ? "0.00" : (val / 100).toFixed(2);
+      } else if (p === "stereo") {
         audioEngine.setNativeStereoWidth(val);
-        document.getElementById("valWidth").innerText = `${val}%`;
+        const elVal = document.getElementById("valStereoExpand");
+        if (elVal) elVal.innerText = `${Math.round(val)}%`;
+      } else if (p === "volume") {
+        const normalized = val / 100;
+        if (audioEngine.player) {
+          audioEngine.player.volume = normalized;
+        }
+        const elVal = document.getElementById("valMasterVolume");
+        if (elVal) elVal.innerText = `${Math.round(val)}%`;
+      } else if (p === "tempo") {
+        const elVal = document.getElementById("valTempo");
+        if (elVal) elVal.innerText = `${val.toFixed(2)}x`;
+      } else if (p === "damp") {
+        const elVal = document.getElementById("valDamp");
+        if (elVal) elVal.innerText = (val / 100).toFixed(2);
+      } else if (p === "filter") {
+        const elVal = document.getElementById("valFilter");
+        if (elVal) elVal.innerText = (val / 100).toFixed(2);
+      } else if (p === "fade") {
+        const elVal = document.getElementById("valFade");
+        if (elVal) elVal.innerText = (val / 100).toFixed(2);
+      } else if (p === "predelay") {
+        const elVal = document.getElementById("valPreDelay");
+        if (elVal) elVal.innerText = (val / 100).toFixed(2);
+      } else if (p === "predelaymix") {
+        const elVal = document.getElementById("valPreDelayMix");
+        if (elVal) elVal.innerText = (val / 100).toFixed(2);
+      } else if (p === "size") {
+        const elVal = document.getElementById("valSize");
+        if (elVal) elVal.innerText = (val / 100).toFixed(2);
+      } else if (p === "mix") {
+        const elVal = document.getElementById("valReverbMix");
+        if (elVal) elVal.innerText = (val / 100).toFixed(2);
       }
     });
   });
 
-  // 3. Render 20 Illuminated EQ Faders
-  equalizer.renderFaders(document.getElementById("eqFadersScroll"));
+  window.tjQueueManager = queueManager;
+  window.tjViewManager = viewManager;
 
-  // 4. Library & MediaStore Setup
+  // 3. Library Manager
   const libraryManager = new LibraryManager(
     audioEngine,
+    queueManager,
+    viewManager,
     (selectedTrack, trackList) => {
       queueManager.setQueue(trackList, trackList.indexOf(selectedTrack));
       audioEngine.playTrack(selectedTrack);
-      viewManager.switchView("nowplaying");
+      viewManager.switchView("player");
     },
     (track) => {
-      document.getElementById("contextTitle").innerText = track.title || "Track Actions";
-      UIComponents.openModal("modalContextMenu");
+      UIComponents.showToast(`Selected: ${track.title}`);
     }
   );
   await libraryManager.loadLibrary();
 
-  // Subtab filtering
-  document.querySelectorAll(".subtab-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      document.querySelectorAll(".subtab-chip").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      libraryManager.setSubtab(chip.dataset.subtab);
-    });
-  });
+  // If there are tracks in library, initialize queue
+  if (libraryManager.tracks.length > 0) {
+    queueManager.setQueue(libraryManager.tracks, 0);
+    if (!audioEngine.currentTrack) {
+      audioEngine.currentTrack = libraryManager.tracks[0];
+    }
+  }
 
-  const searchInput = document.getElementById("librarySearch");
-  if (searchInput) {
-    searchInput.addEventListener("input", (e) => {
-      libraryManager.setSearchQuery(e.target.value);
+  // 4. Sleep Timer Controller (Photo 5 & 6 Parity)
+  const sleepTimerController = new SleepTimerController(audioEngine, playerController);
+
+  // 5. Search Controller
+  const searchController = new SearchController(libraryManager, audioEngine, queueManager, viewManager);
+
+  // 5. Fullscreen Visualizer
+  const audioVisualizer = new AudioVisualizer(audioEngine);
+  const fsVisCanvas = document.getElementById("fullscreenVisualizerCanvas");
+  if (fsVisCanvas) {
+    audioVisualizer.setCanvas(fsVisCanvas);
+  }
+  window.tjAudioVisualizer = audioVisualizer;
+
+  const btnVisNext = document.getElementById("btnVisModeNext");
+  if (btnVisNext) {
+    btnVisNext.addEventListener("click", () => {
+      const mode = audioVisualizer.nextMode();
+      const titleEl = document.getElementById("visModeTitle");
+      if (titleEl) titleEl.innerText = `${mode} (60 FPS)`;
     });
   }
 
-  // 5. Technical Audio Specs Modal
-  const openSpecsModal = async () => {
-    const specs = await audioEngine.getAudioSpecs();
-    const body = document.getElementById("audioSpecsBody");
-    if (body) {
-      body.innerHTML = `
-        <div style="font-family: monospace; font-size: 0.85rem; display: flex; flex-direction: column; gap: 8px;">
-          <div><strong style="color:#06b6d4;">SOURCE:</strong> Local Storage / PCM Stream</div>
-          <div><strong style="color:#06b6d4;">DECODER:</strong> Media3 Native Decoder</div>
-          <div><strong style="color:#06b6d4;">TJ DSP:</strong> 64-bit Float PCM (20-Band Biquad)</div>
-          <div><strong style="color:#06b6d4;">SAMPLE RATE:</strong> ${specs.sampleRate} Hz</div>
-          <div><strong style="color:#06b6d4;">CHANNELS:</strong> ${specs.channels} (${specs.channelLayout})</div>
-          <div><strong style="color:#06b6d4;">ENCODING:</strong> ${specs.encoding}</div>
-          <div><strong style="color:#06b6d4;">OUTPUT ROUTE:</strong> ${specs.route.category} (${specs.route.name})</div>
-          <div><strong style="color:#06b6d4;">SPATIALIZER:</strong> ${specs.spatial.spatializerAvailable ? "Available (Android 13+)" : "Stereo Native Direct"}</div>
-        </div>
-      `;
-    }
-    UIComponents.openModal("modalAudioInfo");
-  };
+  // 6. Settings Controller (Sub-pages & Options Parity)
+  const settingsController = new SettingsController(audioEngine, libraryManager, viewManager, audioVisualizer);
+  window.tjSettingsController = settingsController;
 
-  document.getElementById("headerSpecsBadge").addEventListener("click", openSpecsModal);
-  document.getElementById("btnTabSpecs").addEventListener("click", openSpecsModal);
-  document.getElementById("cardSpecs").addEventListener("click", openSpecsModal);
-
-  // 6. Settings Tree
-  const settingsCategories = [
-    "1. Look and Feel (UI & Theme)",
-    "2. Audio & Engine",
-    "3. Equalizer & Tone",
-    "4. Presets & AutoEQ",
-    "5. Library & File Scanner",
-    "6. Artwork & Cache",
-    "7. Lyrics",
-    "8. Visualizer",
-    "9. Sleep Timer",
-    "10. About TJ"
-  ];
-
-  const renderSettingsTree = () => {
-    const list = document.getElementById("settingsTreeList");
-    if (!list) return;
-    list.innerHTML = "";
-    settingsCategories.forEach((cat) => {
-      const item = document.createElement("div");
-      item.className = "setting-category-item";
-      item.innerHTML = `
-        <span style="font-weight: 600; color: #f8fafc;">${cat}</span>
-        <span style="color: #06b6d4;">›</span>
-      `;
-      item.addEventListener("click", () => {
-        UIComponents.showToast(`Opening ${cat}`);
-      });
-      list.appendChild(item);
-    });
-  };
-  renderSettingsTree();
-
-  document.getElementById("btnHeaderSettings").addEventListener("click", () => UIComponents.openModal("modalSettings"));
-  document.getElementById("cardSettings").addEventListener("click", () => UIComponents.openModal("modalSettings"));
-
-  // 7. More View Shortcuts
-  document.getElementById("cardQueue").addEventListener("click", () => {
-    viewManager.switchView("nowplaying");
-    UIComponents.showToast("Up Next Queue");
-  });
-  document.getElementById("cardPresets").addEventListener("click", () => {
-    viewManager.switchView("equalizer");
-    UIComponents.showToast("Select DSP Preset from Equalizer");
-  });
-  document.getElementById("cardAutoEQ").addEventListener("click", () => {
-    autoEQManager.applyProfile("Sennheiser HD 600");
-    UIComponents.showToast("AutoEQ applied: Sennheiser HD 600 Target Curve");
+  // 6. Handle Android Hardware Back Button
+  window.addEventListener("popstate", () => {
+    viewManager.handleBack();
   });
 
-  // 8. Mini-Player Tap & Gesture
-  document.getElementById("miniMeta").addEventListener("click", () => {
-    viewManager.switchView("nowplaying");
-  });
-
-  // 9. Hardware Android Back Button Handler
+  // Bridge Back Event if on Capacitor
   if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
     window.Capacitor.Plugins.App.addListener("backButton", () => {
       const handled = viewManager.handleBack();
@@ -177,5 +154,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  console.log("[TJ] App Shell Initialized Successfully!");
+  console.log("[TJ] TJ Audio Player successfully initialized and ready.");
 });

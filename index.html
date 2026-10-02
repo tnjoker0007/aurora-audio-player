@@ -4,346 +4,1013 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>TJ Audio Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
-    <!-- APP HEADER -->
-    <header class="app-header">
-      <div class="brand-wrapper">
-        <img src="assets/tj_logo.png" alt="TJ Logo" class="brand-logo" id="headerLogo">
-        <span class="brand-title">TJ</span>
-      </div>
-      
-      <div class="header-specs-badge" id="headerSpecsBadge" title="Tap for Technical Audio Specs">
-        <span id="headerSpecsText">FLAC 24/96 5.1ch</span>
-      </div>
-
-      <div class="header-actions">
-        <button class="icon-btn" id="btnHeaderQueue" title="Up Next Queue">
-          <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h11v2H4zm14 0l4 2.5-4 2.5v-5z"/></svg>
-        </button>
-        <button class="icon-btn" id="btnHeaderSettings" title="Settings">
-          <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-        </button>
-      </div>
-    </header>
-
     <!-- VIEW CONTAINER -->
     <main class="view-container">
-      <!-- 1. NOW PLAYING VIEW -->
-      <section id="view-nowplaying" class="view active">
-        <div class="now-playing-container">
+      
+      <!-- ====================================================================
+           1. MAIN PLAYER VIEW (Screen A - WhatsApp Image 2026-09-30 at 8.27.57 PM)
+           ==================================================================== -->
+      <section id="viewPlayer" class="view active">
+        <div class="player-screen-layout">
           <!-- Album Artwork Deck -->
-          <div class="artwork-deck-container" id="artworkDeck">
-            <img src="assets/tj_logo.png" alt="Album Artwork" class="album-artwork" id="npArtwork">
-            <div class="artwork-overlay">
-              <span class="tech-info-strip" id="npTechBadge">PCM 64-bit DSP</span>
+          <div class="artwork-deck-card" id="artworkDeck">
+            <img src="assets/tj_logo.png" alt="Album Artwork" class="artwork-image" id="npArtwork">
+            <!-- Overlay rating & menu inside artwork -->
+            <div class="artwork-overlay-controls">
+              <div class="artwork-ratings">
+                <button class="art-icon-btn" id="btnThumbsUp" title="Thumbs Up">
+                  <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+                </button>
+                <button class="art-icon-btn" id="btnThumbsDown" title="Thumbs Down">
+                  <svg viewBox="0 0 24 24"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+                </button>
+              </div>
+              <button class="art-icon-btn" id="btnArtMenu" title="Track Options">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+              </button>
             </div>
           </div>
 
           <!-- Metadata Section -->
-          <div class="meta-container" id="npMetaContainer">
-            <h1 class="track-title" id="npTitle">TJ Audio Player</h1>
-            <h2 class="track-artist-album" id="npArtistAlbum">Audiophile Sound Engine • Native PCM</h2>
+          <div class="player-meta-box">
+            <h1 class="track-title-pill" id="npTitle">TJ Audio Player</h1>
+            <h2 class="track-subtitle" id="npArtistAlbum">Audiophile Sound Engine • 64-bit PCM</h2>
           </div>
 
-          <!-- Seekbar & Waveform -->
-          <div class="seekbar-wrapper">
-            <div class="seekbar-container" id="seekbarContainer">
-              <canvas id="waveformCanvas" class="seekbar-canvas"></canvas>
-            </div>
-            <div class="time-row">
-              <span id="currentTime">0:00</span>
-              <span id="durationTime">0:00</span>
-            </div>
-          </div>
-
-          <!-- Hardware Knobs Strip -->
-          <div class="knobs-strip">
-            <div class="knob-item">
-              <span class="knob-label">Preamp</span>
-              <div class="tj-knob" id="knobPreamp" data-param="preamp" data-min="-12" data-max="12" data-val="0"></div>
-              <span class="knob-value" id="valPreamp">0.0 dB</span>
-            </div>
-            <div class="knob-item">
-              <span class="knob-label">Bass</span>
-              <div class="tj-knob" id="knobBass" data-param="bass" data-min="-12" data-max="12" data-val="0"></div>
-              <span class="knob-value" id="valBass">0.0 dB</span>
-            </div>
-            <div class="knob-item">
-              <span class="knob-label">Treble</span>
-              <div class="tj-knob" id="knobTreble" data-param="treble" data-min="-12" data-max="12" data-val="0"></div>
-              <span class="knob-value" id="valTreble">0.0 dB</span>
-            </div>
-            <div class="knob-item">
-              <span class="knob-label">Balance</span>
-              <div class="tj-knob" id="knobBalance" data-param="balance" data-min="-100" data-max="100" data-val="0"></div>
-              <span class="knob-value" id="valBalance">C</span>
-            </div>
-            <div class="knob-item">
-              <span class="knob-label">Width</span>
-              <div class="tj-knob" id="knobWidth" data-param="width" data-min="0" data-max="200" data-val="100"></div>
-              <span class="knob-value" id="valWidth">100%</span>
-            </div>
-          </div>
-
-          <!-- Playback Controls -->
-          <div class="player-controls">
-            <button class="btn-transport" id="btnShuffle" title="Shuffle">
-              <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.45 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          <!-- Quick Actions Bar -->
+          <div class="player-quick-bar">
+            <button class="quick-btn" id="btnQuickVis" title="Audio Visualizer">
+              <svg viewBox="0 0 24 24"><path d="M4 18h2V6H4v12zm4 4h2V2H8v20zm4-8h2v-4h-2v4zm4 6h2V4h-2v16zm4-10h2v-4h-2v4z"/></svg>
             </button>
-            <button class="btn-transport" id="btnPrev" title="Previous Track">
-              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            <button class="quick-btn" id="btnQuickTimer" title="Sleep Timer">
+              <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
             </button>
-            <button class="btn-play-pause" id="btnPlayPause" title="Play/Pause">
-              <svg id="svgPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <svg id="svgPause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-            </button>
-            <button class="btn-transport" id="btnNext" title="Next Track">
-              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-            </button>
-            <button class="btn-transport" id="btnRepeat" title="Repeat Mode">
+            <button class="quick-btn" id="btnQuickRepeat" title="Repeat Mode">
               <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
             </button>
+            <button class="quick-btn active-cyan" id="btnQuickShuffle" title="Shuffle Mode">
+              <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.45 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+            </button>
           </div>
 
-          <!-- Side Tabs Bar -->
-          <div class="side-tab-bar">
-            <button class="side-tab-btn" id="btnTabLyrics">Lyrics</button>
-            <button class="side-tab-btn" id="btnTabVisualizer">Visualizer</button>
-            <button class="side-tab-btn" id="btnTabSpecs">Tech Specs</button>
+          <!-- Audiophile Waveform Seekbar with Overlaid Playback Buttons -->
+          <div class="player-controls-zone">
+            <!-- Waveform seekbar backdrop -->
+            <div class="waveform-seekbar-container" id="seekbarContainer">
+              <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
+            </div>
+
+            <!-- Overlaid 5-Button Transport Array -->
+            <div class="transport-array">
+              <button class="btn-transport-circle btn-cat" id="btnCatPrev" title="Previous Category">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button class="btn-transport-circle btn-skip" id="btnTrackPrev" title="Previous Track">
+                <svg viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>
+              </button>
+              <button class="btn-transport-giant" id="btnPlayPause" title="Play / Pause">
+                <svg viewBox="0 0 24 24" id="playPauseIcon"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="btn-transport-circle btn-skip" id="btnTrackNext" title="Next Track">
+                <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+              </button>
+              <button class="btn-transport-circle btn-cat" id="btnCatNext" title="Next Category">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+
+            <!-- Time Row (Elapsed / Total) -->
+            <div class="player-time-row">
+              <span class="time-badge" id="currentTime">0:00</span>
+              <span class="time-badge" id="durationTime">0:00</span>
+            </div>
+          </div>
+
+          <!-- Format / Codec Pill Badge -->
+          <div class="codec-badge-wrap">
+            <span class="codec-pill" id="npFormatBadge">44.1 KHZ 320 KBPS MP3</span>
           </div>
         </div>
       </section>
 
-      <!-- 2. LIBRARY VIEW -->
-      <section id="view-library" class="view">
-        <div class="library-header">
-          <div class="search-input-wrapper">
-            <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <input type="text" id="librarySearch" class="search-input" placeholder="Search songs, artists, albums...">
+      <!-- ====================================================================
+           2. EQUALIZER VIEW (Screens B, C, D - Tabs: Graphic EQ, Reverb, Stereo)
+           ==================================================================== -->
+      <section id="viewEqualizer" class="view">
+        <div class="eq-screen-layout">
+          <!-- Top Tab Switcher -->
+          <div class="eq-top-tabs">
+            <button class="eq-tab-btn active" id="tabBtnGraphic" title="Graphic Equalizer">
+              <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+            </button>
+            <button class="eq-tab-btn" id="tabBtnReverb" title="Studio Reverb">
+              <div class="knob-tab-icon"></div>
+            </button>
+            <button class="eq-tab-btn" id="tabBtnStereo" title="Stereo & Volume">
+              <span class="stereo-tab-icon">[o]</span>
+            </button>
           </div>
 
-          <div class="subtab-bar" id="librarySubtabs">
-            <button class="subtab-chip active" data-subtab="songs">Songs</button>
-            <button class="subtab-chip" data-subtab="albums">Albums</button>
-            <button class="subtab-chip" data-subtab="artists">Artists</button>
-            <button class="subtab-chip" data-subtab="genres">Genres</button>
-            <button class="subtab-chip" data-subtab="folders">Folders</button>
-            <button class="subtab-chip" data-subtab="playlists">Playlists</button>
-            <button class="subtab-chip" data-subtab="favorites">Favorites</button>
-            <button class="subtab-chip" data-subtab="recent">Recently Added</button>
-          </div>
-        </div>
+          <!-- SUB-VIEW 1: GRAPHIC EQUALIZER -->
+          <div class="eq-subview active" id="subviewGraphic">
+            <!-- Sliders Stage: Isolated Preamp + 10 EQ Bands -->
+            <div class="eq-sliders-stage">
+              <!-- Left Preamp Channel -->
+              <div class="fader-channel preamp-channel">
+                <div class="fader-track-groove">
+                  <div class="fader-fill" id="fillPreamp"></div>
+                  <input type="range" class="vertical-fader" id="faderPreamp" min="-12" max="12" step="0.5" value="0">
+                </div>
+                <div class="fader-labels">
+                  <span class="fader-title">Preamp</span>
+                  <span class="fader-value" id="valPreamp">0.0</span>
+                </div>
+              </div>
 
-        <div class="track-list" id="libraryTrackList">
-          <!-- Populated dynamically -->
+              <!-- 10 EQ Frequency Bands -->
+              <div class="eq-bands-scroll" id="eqBandsContainer">
+                <!-- Dynamically populated 10 bands: 31, 62, 125, 250, 500, 1K, 2K, 4K, 8K, 16K -->
+              </div>
+            </div>
+
+            <!-- Frequency Response Curve Display -->
+            <div class="eq-curve-panel">
+              <canvas id="eqCurveCanvas" class="eq-curve-canvas"></canvas>
+            </div>
+
+            <!-- DVC / Audio Mode Pill -->
+            <div class="dvc-pill-row">
+              <span class="dvc-badge">NO DVC EQ 10 TON LMT</span>
+            </div>
+
+            <!-- EQ Controls Row (Photo 3 Hardware Layout) -->
+            <div class="eq-controls-row">
+              <!-- Left Vertical Pills (Equ, Tone, Limit) -->
+              <div class="eq-button-stack">
+                <button class="eq-pill-btn active" id="btnToggleEqu">Equ</button>
+                <button class="eq-pill-btn active" id="btnToggleTone">Tone</button>
+                <button class="eq-pill-btn active" id="btnToggleLimit">Limit</button>
+              </div>
+
+              <!-- Right Area: Preset Pill row centered above Bass & Treble knobs -->
+              <div class="eq-right-zone">
+                <div class="eq-preset-zone">
+                  <button class="eq-preset-pill" id="btnOpenPresets">Preset</button>
+                  <button class="eq-more-btn" id="btnEqOptions">⋮</button>
+                </div>
+
+                <div class="eq-knobs-pair">
+                  <div class="eq-knob-unit">
+                    <div class="eq-knob-side-labels">
+                      <span class="label">Bass</span>
+                      <span class="value" id="valBass">0%</span>
+                    </div>
+                    <div class="tj-knob" id="knobBass" data-param="bass" data-min="0" data-max="100" data-val="0" data-unit="%" data-size="medium"></div>
+                  </div>
+
+                  <div class="eq-knob-unit">
+                    <div class="eq-knob-side-labels">
+                      <span class="label">Treble</span>
+                      <span class="value" id="valTreble">0%</span>
+                    </div>
+                    <div class="tj-knob" id="knobTreble" data-param="treble" data-min="0" data-max="100" data-val="0" data-unit="%" data-size="medium"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 2: STUDIO REVERB -->
+          <div class="eq-subview" id="subviewReverb">
+            <div class="reverb-grid-6">
+              <div class="reverb-knob-cell">
+                <div class="tj-knob" id="knobDamp" data-param="damp" data-min="0" data-max="100" data-val="0" data-size="small"></div>
+                <span class="cell-label">Damp</span>
+                <span class="cell-val" id="valDamp">0.00</span>
+              </div>
+              <div class="reverb-knob-cell">
+                <div class="tj-knob" id="knobFilter" data-param="filter" data-min="0" data-max="100" data-val="0" data-size="small"></div>
+                <span class="cell-label">Filter</span>
+                <span class="cell-val" id="valFilter">0.00</span>
+              </div>
+              <div class="reverb-knob-cell">
+                <div class="tj-knob" id="knobFade" data-param="fade" data-min="0" data-max="100" data-val="0" data-size="small"></div>
+                <span class="cell-label">Fade</span>
+                <span class="cell-val" id="valFade">0.00</span>
+              </div>
+              <div class="reverb-knob-cell">
+                <div class="tj-knob" id="knobPreDelay" data-param="predelay" data-min="0" data-max="100" data-val="0" data-size="small"></div>
+                <span class="cell-label">Pre-Delay</span>
+                <span class="cell-val" id="valPreDelay">0.00</span>
+              </div>
+              <div class="reverb-knob-cell">
+                <div class="tj-knob" id="knobPreDelayMix" data-param="predelaymix" data-min="0" data-max="100" data-val="0" data-size="small"></div>
+                <span class="cell-label">Pre-Delay Mix</span>
+                <span class="cell-val" id="valPreDelayMix">0.00</span>
+              </div>
+              <div class="reverb-knob-cell">
+                <div class="tj-knob" id="knobSize" data-param="size" data-min="0" data-max="100" data-val="0" data-size="small"></div>
+                <span class="cell-label">Size</span>
+                <span class="cell-val" id="valSize">0.00</span>
+              </div>
+            </div>
+
+            <!-- Reverb Action Pills -->
+            <div class="reverb-actions-row">
+              <button class="pill-btn cyan-outline" id="btnToggleReverb">Reverb</button>
+              <button class="pill-btn" id="btnReverbPreset">Preset</button>
+              <button class="pill-btn" id="btnReverbSave">Save</button>
+              <button class="pill-btn" id="btnReverbReset">Reset</button>
+            </div>
+
+            <!-- Large Reverb Mix Knob -->
+            <div class="reverb-master-mix">
+              <div class="tj-knob" id="knobReverbMix" data-param="mix" data-min="0" data-max="100" data-val="0" data-size="medium" data-arc="true"></div>
+              <span class="mix-label">Mix</span>
+              <span class="mix-val" id="valReverbMix">0.00</span>
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 3: STEREO & VOLUME -->
+          <div class="eq-subview" id="subviewStereo">
+            <div class="stereo-top-knobs">
+              <div class="stereo-knob-unit">
+                <div class="tj-knob" id="knobBalance" data-param="balance" data-min="-100" data-max="100" data-val="0" data-size="medium" data-arc="true"></div>
+                <span class="stereo-label">Balance</span>
+                <span class="stereo-val" id="valBalance">0.00</span>
+              </div>
+              <div class="stereo-knob-unit">
+                <div class="tj-knob" id="knobStereoExpand" data-param="stereo" data-min="0" data-max="100" data-val="0" data-unit="%" data-size="medium" data-arc="true"></div>
+                <span class="stereo-label">Stereo Expand</span>
+                <span class="stereo-val" id="valStereoExpand">0%</span>
+              </div>
+            </div>
+
+            <!-- Middle Tempo Row -->
+            <div class="tempo-control-row">
+              <button class="pill-btn" id="btnTempoToggle">Tempo</button>
+              <div class="tempo-center-knob">
+                <div class="tj-knob" id="knobTempo" data-param="tempo" data-min="0.5" data-max="2.0" data-val="1.0" data-default="1.0" data-size="small"></div>
+                <span class="tempo-val" id="valTempo">1.00x</span>
+              </div>
+              <div class="tempo-inc-buttons">
+                <button class="tiny-step-btn" id="btnTempoPlus">+</button>
+                <button class="tiny-step-btn" id="btnTempoMinus">-</button>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Mono (Left), Giant Volume Knob (Center), Reset (Right) (Screenshot 3 Parity) -->
+            <div class="stereo-bottom-zone">
+              <button class="pill-btn" id="btnToggleMono">Mono</button>
+
+              <div class="giant-volume-unit">
+                <div class="tj-knob" id="knobMasterVolume" data-param="volume" data-min="0" data-max="100" data-val="75" data-default="75" data-size="large" data-arc="true" data-arccolor="#ffea00"></div>
+                <span class="volume-title">Volume</span>
+                <span class="volume-percent" id="valMasterVolume">75%</span>
+              </div>
+
+              <button class="pill-btn" id="btnResetStereo">Reset</button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 3. EQUALIZER VIEW -->
-      <section id="view-equalizer" class="view">
-        <div class="eq-container">
-          <div class="eq-top-bar">
-            <div class="eq-toggle-group">
-              <label class="toggle-switch">
-                <input type="checkbox" id="eqMasterSwitch" checked>
-                <span class="toggle-slider"></span>
+      <!-- ====================================================================
+           3. LIBRARY VIEW (Screens F, G - Categories List & Detail)
+           ==================================================================== -->
+      <section id="viewLibrary" class="view">
+        <!-- CATEGORIES LIST (Screenshots 13 & 14) -->
+        <div class="library-categories-view" id="libCategoriesView">
+          <div class="library-header-bar">
+            <h1 class="library-title">Library</h1>
+            <button class="lib-menu-btn" id="btnLibMenu">⋮</button>
+          </div>
+
+          <div class="library-categories-list">
+            <div class="lib-cat-item" data-category="all_songs">
+              <div class="cat-circle-badge cyan-bg">
+                <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+              </div>
+              <span class="cat-name">All Songs</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="folders">
+              <div class="cat-circle-badge purple-bg">
+                <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+              </div>
+              <span class="cat-name">Folders</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="folders_hierarchy">
+              <div class="cat-circle-badge pink-bg">
+                <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg>
+              </div>
+              <span class="cat-name">Folders Hierarchy</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="albums">
+              <div class="cat-circle-badge purple-bg">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14.5c-2.49 0-4.5-2.01-4.5-4.5S9.51 7.5 12 7.5s4.5 2.01 4.5 4.5-2.01 4.5-4.5 4.5zm0-5.5c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></svg>
+              </div>
+              <span class="cat-name">Albums</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="artists">
+              <div class="cat-circle-badge purple-bg">
+                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+              </div>
+              <span class="cat-name">Artists</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="album_artists">
+              <div class="cat-circle-badge pink-bg">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+              </div>
+              <span class="cat-name">Album Artists</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="genres">
+              <div class="cat-circle-badge cyan-bg">
+                <svg viewBox="0 0 24 24"><path d="M21.58 16.09l-1.09-7.66-5.46-5.46c-.59-.59-1.54-.59-2.12 0l-1.41 1.41 2.83 2.83-1.41 1.41-2.83-2.83-1.41 1.41 2.83 2.83-1.41 1.41-2.83-2.83-1.41 1.41 3.54 3.54c-1.39.75-2.39 2.05-2.73 3.6-.58 2.65 1.05 5.17 3.65 5.75 2.18.49 4.38-.5 5.4-2.31l7.7 1.1c.42.06.84-.08 1.14-.38.3-.3.44-.72.38-1.14z"/></svg>
+              </div>
+              <span class="cat-name">Genres</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="years">
+              <div class="cat-circle-badge cyan-bg text-badge">
+                <span>'70<br>'90<br>'20</span>
+              </div>
+              <span class="cat-name">Years</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="composers">
+              <div class="cat-circle-badge cyan-bg">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M12 14c-4.42 0-8 2-8 4v2h16v-2c0-2-3.58-4-8-4z"/></svg>
+              </div>
+              <span class="cat-name">Composers</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="playlists">
+              <div class="cat-circle-badge purple-bg">
+                <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+              </div>
+              <span class="cat-name">Playlists</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="streams">
+              <div class="cat-circle-badge purple-bg">
+                <svg viewBox="0 0 24 24"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg>
+              </div>
+              <span class="cat-name">Streams</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="queue">
+              <div class="cat-circle-badge pink-bg">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </div>
+              <div class="cat-name-row">
+                <span class="cat-name">Queue</span>
+                <span class="cat-meta" id="libQueueCount">0/0</span>
+              </div>
+            </div>
+
+            <div class="lib-cat-item" data-category="bookmarks">
+              <div class="cat-circle-badge pink-bg">
+                <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+              </div>
+              <span class="cat-name">Bookmarks</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="most_played">
+              <div class="cat-circle-badge cyan-bg">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+              </div>
+              <span class="cat-name">Most Played</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="top_rated">
+              <div class="cat-circle-badge pink-bg">
+                <svg viewBox="0 0 24 24"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+              </div>
+              <span class="cat-name">Top Rated</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="recently_played">
+              <div class="cat-circle-badge pink-bg">
+                <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+              </div>
+              <span class="cat-name">Recently Played</span>
+            </div>
+
+            <div class="lib-cat-item" data-category="recently_added">
+              <div class="cat-circle-badge purple-bg">
+                <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+              </div>
+              <span class="cat-name">Recently Added</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRACKS LIST VIEW (When a category is clicked) -->
+        <div class="library-tracks-view" id="libTracksView" style="display:none;">
+          <div class="library-subnav-bar">
+            <button class="back-btn" id="btnBackToCategories">
+              <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            </button>
+            <h2 class="subnav-title" id="libSubnavTitle">All Songs</h2>
+            <div class="subnav-actions">
+              <button class="icon-btn" id="btnSortLibrary" title="Sort Order">
+                <svg viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+              </button>
+              <button class="icon-btn" id="btnRescanLibrary" title="Rescan Audio Files">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Sub-Actions Row (Photo 1: Shuffle, Play, Search, Select) -->
+          <div class="library-action-pills-row" id="libActionPillsRow">
+            <button class="lib-pill-btn icon-only" id="btnLibShuffle" title="Shuffle Category">
+              <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.45 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+            </button>
+            <button class="lib-pill-btn icon-only" id="btnLibPlayAll" title="Play All">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="lib-pill-btn icon-only" id="btnLibSearch" title="Search Category">
+              <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            </button>
+            <button class="lib-pill-btn" id="btnLibSelect">Select</button>
+          </div>
+
+          <div class="tracks-list-container">
+            <div class="tracks-scroll-list" id="libTracksList">
+              <!-- Dynamically populated songs -->
+            </div>
+            <!-- Fast Alphabet Scroller (Photo 1 & 2) -->
+            <div class="alphabet-scroller-bar" id="alphabetScroller">
+              <span>^</span><span>0</span><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span><span>#</span>
+            </div>
+          </div>
+
+          <!-- Floating Multi-Select Action Dock (Photos 1 & 2) -->
+          <div class="lib-selection-dock" id="libSelectionDock" style="display:none;">
+            <!-- Row 1: Select All, Range, Count, Help, Close -->
+            <div class="sel-dock-top-row">
+              <label class="sel-all-check-label">
+                <input type="checkbox" id="chkSelectAll" class="sel-all-input">
+                <span>All</span>
               </label>
-              <span style="font-weight: 700;">MASTER DSP</span>
+              <button class="sel-range-btn" id="btnSelectRange">
+                <svg viewBox="0 0 24 24"><path d="M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z"/></svg>
+                <span>Range</span>
+              </button>
+              <span class="sel-counter" id="lblSelectedCount">0 / 0</span>
+              <button class="sel-help-btn" id="btnSelectHelp">?</button>
+              <button class="sel-close-btn" id="btnCancelSelect">✕</button>
             </div>
 
-            <div class="eq-btn-group">
-              <button class="eq-btn" id="btnEQPresets">Presets</button>
-              <button class="eq-btn" id="btnAutoEQ">AutoEQ</button>
-              <button class="eq-btn" id="btnEQAB">A / B</button>
+            <!-- Row 2: Action Dock (Playlist, Queue, Play Next, Delete, Share) -->
+            <div class="sel-dock-actions-row">
+              <button class="sel-action-btn" id="btnActionPlaylist">
+                <svg viewBox="0 0 24 24"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg>
+                <span>Playlist</span>
+              </button>
+              <button class="sel-action-btn" id="btnActionQueue">
+                <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+                <span>Queue</span>
+              </button>
+              <button class="sel-action-btn" id="btnActionPlayNext">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                <span>Play Next</span>
+              </button>
+              <button class="sel-action-btn" id="btnActionDelete">
+                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                <span>Delete</span>
+              </button>
+              <button class="sel-action-btn" id="btnActionShare">
+                <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+                <span>Share</span>
+              </button>
             </div>
           </div>
+        </div>
 
-          <!-- 20 Illuminated Vertical Faders -->
-          <div class="eq-faders-scroll" id="eqFadersScroll">
-            <!-- 20 Bands generated dynamically -->
+        <!-- DEDICATED QUEUE VIEW (Photo 4 Parity) -->
+        <div class="library-queue-view" id="libQueueView" style="display:none;">
+          <div class="queue-top-nav">
+            <button class="queue-lib-pill" id="btnQueueBackToLib">
+              <svg viewBox="0 0 24 24"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
+              <span>Library</span>
+            </button>
+          </div>
+
+          <div class="queue-header-row">
+            <div class="queue-title-group">
+              <div class="queue-pink-badge">
+                <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+              </div>
+              <h1 class="queue-title-txt">Queue</h1>
+            </div>
+            <span class="queue-status-tag" id="queueStatusTag">empty</span>
+          </div>
+
+          <div class="queue-actions-row">
+            <button class="lib-pill-btn icon-only" id="btnQueueShuffle" title="Shuffle Queue">
+              <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.45 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+            </button>
+            <button class="lib-pill-btn icon-only" id="btnQueuePlay" title="Play Queue">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="lib-pill-btn" id="btnQueueSelect">Select</button>
+            <button class="lib-pill-btn icon-only" id="btnQueueMore" title="Queue Options">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </button>
+          </div>
+
+          <div class="queue-tracks-list" id="queueTracksList">
+            <div class="queue-empty-box" id="queueEmptyBox">
+              <span>Queue is empty. Select songs and tap ">> Queue" or "▷ Play Next".</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 4. MORE VIEW -->
-      <section id="view-more" class="view">
-        <div class="more-grid">
-          <div class="more-card" id="cardQueue">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h11v2H4zm14 0l4 2.5-4 2.5v-5z"/></svg>
-            <span>Up Next Queue</span>
+      <!-- ====================================================================
+           4. SEARCH VIEW (Screenshots 5 & 6)
+           ==================================================================== -->
+      <section id="viewSearch" class="view">
+        <div class="search-screen-layout">
+          <!-- Top Search Input Bar -->
+          <div class="search-input-box">
+            <svg class="search-magenta-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input type="text" id="searchInput" class="search-field" placeholder="Search" autocomplete="off" autocorrect="off">
+            <button class="search-clear-btn" id="btnSearchClear">✕</button>
           </div>
 
-          <div class="more-card" id="cardPresets">
-            <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
-            <span>DSP Presets</span>
+          <!-- Category Filter Chips Row -->
+          <div class="search-chips-row">
+            <button class="search-chip active" data-filter="all">All</button>
+            <button class="search-chip" data-filter="albums">Albums</button>
+            <button class="search-chip" data-filter="artists">Artists</button>
+            <button class="search-chip" data-filter="album_artists">Album Artists</button>
+            <button class="search-chip" data-filter="folders">Folders</button>
+            <button class="search-chip" data-filter="genres">Genres</button>
           </div>
 
-          <div class="more-card" id="cardAutoEQ">
-            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-            <span>AutoEQ Headphone</span>
+          <!-- Search Action Row -->
+          <div class="search-actions-row">
+            <div class="search-left-actions">
+              <button class="action-round-btn" id="btnSearchShuffle" title="Shuffle Results">
+                <svg viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.45 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+              </button>
+              <button class="action-round-btn" id="btnSearchPlay" title="Play All Results">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="action-pill-btn" id="btnSearchSelect">Select</button>
+            </div>
+            <button class="action-round-btn" id="btnSearchOptions">⋮</button>
           </div>
 
-          <div class="more-card" id="cardVisualizer">
-            <svg viewBox="0 0 24 24"><path d="M5 92h3v12H5zm4-6h3v18H9zm4-8h3v26h-3zm4 4h3v22h-3zm4-4h3v26h-3z"/></svg>
-            <span>60FPS Visualizer</span>
-          </div>
-
-          <div class="more-card" id="cardLyrics">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
-            <span>Synchronized Lyrics</span>
-          </div>
-
-          <div class="more-card" id="cardSpecs">
-            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
-            <span>Audio Info & Specs</span>
-          </div>
-
-          <div class="more-card" id="cardSettings">
-            <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-            <span>Settings Tree</span>
-          </div>
-
-          <div class="more-card" id="cardSleepTimer">
-            <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
-            <span>Sleep Timer</span>
+          <!-- Search History & Live Results -->
+          <div class="search-content-area" id="searchContentArea">
+            <div class="search-history-container" id="searchHistoryBox">
+              <div class="history-item">
+                <span class="history-query">sai abhayakar</span>
+                <button class="history-delete-btn">✕</button>
+              </div>
+              <button class="clear-history-link" id="btnClearHistory">Clear search history</button>
+            </div>
+            <div class="search-results-list" id="searchResultsList"></div>
           </div>
         </div>
       </section>
+
+      <!-- ====================================================================
+           5. SETTINGS VIEW (Screenshots 1, 2, 3)
+           ==================================================================== -->
+      <section id="viewSettings" class="view">
+        <div class="settings-screen-layout">
+          <!-- MAIN SETTINGS SCREEN -->
+          <div class="settings-main-screen" id="settingsMainScreen">
+            <!-- Header -->
+            <div class="settings-top-bar">
+              <button class="back-btn" id="btnSettingsBack">
+                <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              </button>
+              <h1 class="settings-title">Settings</h1>
+              <div class="settings-header-actions">
+                <button class="icon-btn" id="btnSettingsSearch">
+                  <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                </button>
+                <button class="icon-btn" id="btnSettingsClose">✕</button>
+              </div>
+            </div>
+
+            <div class="settings-scroll-content">
+              <!-- Warning Card (Screenshot 3) -->
+              <div class="settings-info-card warning-card">
+                <div class="card-header-row">
+                  <svg class="card-warn-icon" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                  <h3 class="card-title">Access to files will be lost</h3>
+                  <button class="card-dismiss-btn">✕</button>
+                </div>
+                <p class="card-body">
+                  Please make sure <strong>Manage app if unused</strong> option in App Info is disabled for TJ as it can unexpectedly revoke the app's access to your tracks.
+                </p>
+                <button class="card-action-link" id="btnConfigurePermissions">Press here to configure</button>
+              </div>
+
+              <!-- TJ Full Version Lifetime Card (Screenshot 3) -->
+              <div class="settings-info-card license-card">
+                <div class="card-header-row">
+                  <svg class="card-check-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                  <h3 class="card-title">TJ Full Version</h3>
+                  <button class="card-dismiss-btn">✕</button>
+                </div>
+                <ul class="card-bullet-list">
+                  <li>unlocks all features, removes trial limitation</li>
+                  <li>includes all DSP Audio Engines and High-Res Outputs</li>
+                  <li>no subscriptions, no ads, permanent lifetime license</li>
+                  <li>Owner: <strong>Dinesh Elumalai</strong> (dineshelumalai2006@gmail.com)</li>
+                </ul>
+                <button class="license-btn-active">👍 Thank you! Lifetime License Active</button>
+                <span class="license-footer">TJ Audio Player | Full Version</span>
+              </div>
+
+              <!-- Categories List (Screenshots 1 & 2) -->
+              <div class="settings-section-title">Settings</div>
+              
+              <div class="settings-list-items">
+                <div class="settings-row" data-sub="look_and_feel">
+                  <div class="setting-icon-box pink-sq"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Look and Feel</div>
+                    <div class="desc">Skin, player interface, language, notifications</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="audio">
+                  <div class="setting-icon-box pink-speaker"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Audio</div>
+                    <div class="desc">Crossfade, replay gain, volume, output</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="visualization">
+                  <div class="setting-icon-box pink-vis"><svg viewBox="0 0 24 24"><path d="M4 18h2V6H4v12zm4 4h2V2H8v20zm4-8h2v-4h-2v4zm4 6h2V4h-2v16zm4-10h2v-4h-2v4z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Visualization</div>
+                    <div class="desc">Faded controls opacity, preset duration</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="background">
+                  <div class="setting-icon-box cyan-book"><svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Background</div>
+                    <div class="desc">Blur, details, intensity, saturation</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="album_art">
+                  <div class="setting-icon-box purple-pic"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Album Art</div>
+                    <div class="desc">Download, quality, cache cleanup</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="library">
+                  <div class="setting-icon-box cyan-folder"><svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Library</div>
+                    <div class="desc">Rescan, music folders, list, queue options</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="headset">
+                  <div class="setting-icon-box pink-hp"><svg viewBox="0 0 24 24"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Headset/Bluetooth</div>
+                    <div class="desc">Pause/resume on connection, headset buttons</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="lock_screen">
+                  <div class="setting-icon-box purple-lock"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Lock Screen</div>
+                    <div class="desc">TJ lock screen options</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="misc">
+                  <div class="setting-icon-box cyan-misc"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Misc</div>
+                    <div class="desc">Scrobbling, Android Auto, other tweaks</div>
+                  </div>
+                </div>
+
+                <div class="settings-row" data-sub="about">
+                  <div class="setting-icon-box purple-about"><svg viewBox="0 0 24 24"><path d="M3 12l4-4 4 8 4-6 4 4"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">About</div>
+                    <div class="desc">Version/changelog, translations info</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- "Other" Section (Screenshot 1) -->
+              <div class="settings-section-title">Other</div>
+
+              <div class="settings-list-items">
+                <div class="settings-row">
+                  <div class="setting-icon-box dark-circle-bars"><svg viewBox="0 0 24 24"><path d="M4 18h2V6H4v12zm4 4h2V2H8v20zm4-8h2v-4h-2v4zm4 6h2V4h-2v16zm4-10h2v-4h-2v4z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Equalizer for Spotify and YouTube Music</div>
+                    <div class="desc">Free TJ Equalizer app with the signature TJ sound for streaming players</div>
+                  </div>
+                </div>
+
+                <div class="settings-row">
+                  <div class="setting-icon-box purple-question"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 .88-.36 1.68-.93 2.25z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Get Support</div>
+                    <div class="desc">Email: dineshelumalai2006@gmail.com</div>
+                  </div>
+                </div>
+
+                <div class="settings-row">
+                  <div class="setting-icon-box pink-export"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Export Settings/Data</div>
+                  </div>
+                </div>
+
+                <div class="settings-row">
+                  <div class="setting-icon-box cyan-import"><svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"/></svg></div>
+                  <div class="setting-text">
+                    <div class="name">Import Settings/Data</div>
+                  </div>
+                </div>
+
+                <div class="settings-row">
+                  <div class="setting-icon-box cyan-flag"><svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg></div>
+                  <div class="setting-text" style="flex:1;">
+                    <div class="name">Send Errors To Developer</div>
+                    <div class="desc">Suggest sending a crash log via email</div>
+                  </div>
+                  <input type="checkbox" checked class="tj-toggle">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-SETTINGS SCREEN (Drill-Down Pages) -->
+          <div class="settings-sub-screen" id="settingsSubScreen" style="display:none;">
+            <div class="settings-top-bar">
+              <button class="back-btn" id="btnSettingsSubBack">
+                <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              </button>
+              <h1 class="settings-title" id="settingsSubTitle">Visualization</h1>
+              <div class="settings-header-actions"></div>
+            </div>
+            <div class="settings-scroll-content" id="settingsSubContent">
+              <!-- Dynamically populated sub-setting items -->
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
-    <!-- MINI PLAYER DOCK -->
-    <div class="mini-player" id="miniPlayer">
-      <div class="mini-progress-line" id="miniProgressLine"></div>
-      <img src="assets/tj_logo.png" alt="Mini Art" class="mini-artwork" id="miniArtwork">
-      <div class="mini-meta" id="miniMeta">
-        <span class="mini-title" id="miniTitle">TJ Audio Player</span>
-        <span class="mini-artist" id="miniArtist">Tap to expand player</span>
+    <!-- ====================================================================
+         PERSISTENT MINI-PLAYER BAR (Screenshots 4, 7, 8, 10, 11, 13, 14)
+         Docked above bottom nav on all screens except main player!
+         ==================================================================== -->
+    <div class="docked-mini-player" id="dockMiniPlayer" style="display:none;">
+      <div class="mini-art-wrap">
+        <img src="assets/tj_logo.png" alt="Artwork" class="mini-art" id="miniArtwork">
       </div>
-      <div class="mini-controls">
-        <button class="icon-btn" id="miniPlayPause">
-          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <button class="icon-btn" id="miniNext">
-          <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-        </button>
+      <div class="mini-meta" id="miniMetaZone">
+        <div class="mini-title" id="miniTitle">TJ Audio Player</div>
+        <div class="mini-subtitle" id="miniSubtitle">Dinesh Elumalai • Native PCM</div>
+      </div>
+      <button class="mini-play-btn" id="miniPlayBtn">
+        <svg viewBox="0 0 24 24" id="miniPlayIcon"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="mini-progress-bar">
+        <div class="mini-progress-fill" id="miniProgressFill"></div>
       </div>
     </div>
 
-    <!-- MAIN NAVIGATION BAR (POWERAMP 4-HEADER DOCK) -->
-    <nav class="main-nav-bar">
-      <button class="nav-item active" data-view="nowplaying">
-        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-        <span>PLAYER</span>
+    <!-- ====================================================================
+         GLOBAL BOTTOM NAVIGATION DOCK (Screenshots 4, 7, 8, 11, 12, 13, 14)
+         4 Cyan Icons: Library (⊞), Equalizer (ılı), Search (🔍), Menu (☰)
+         ==================================================================== -->
+    <nav class="bottom-nav-dock" id="bottomNavDock">
+      <button class="dock-btn" id="navLibrary" title="Library">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
       </button>
-
-      <button class="nav-item" data-view="library">
-        <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
-        <span>LIBRARY</span>
+      <button class="dock-btn" id="navEqualizer" title="Equalizer">
+        <svg viewBox="0 0 24 24"><path d="M4 18h2V6H4v12zm4 4h2V2H8v20zm4-8h2v-4h-2v4zm4 6h2V4h-2v16zm4-10h2v-4h-2v4z"/></svg>
       </button>
-
-      <button class="nav-item" data-view="equalizer">
-        <svg viewBox="0 0 24 24"><path d="M10 20h4V4h-4v16zm-6 0h4v-8H4v8zM16 9v11h4V9h-4z"/></svg>
-        <span>EQUALIZER</span>
+      <button class="dock-btn" id="navSearch" title="Search">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
       </button>
-
-      <button class="nav-item" data-view="more">
-        <svg viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
-        <span>MORE</span>
+      <button class="dock-btn" id="navMenu" title="Menu">
+        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
       </button>
     </nav>
 
-    <!-- MODALS & SHEETS -->
-    <!-- Settings Sheet -->
-    <div class="modal-overlay" id="modalSettings">
-      <div class="sheet-content">
-        <div class="sheet-header">
-          <span class="sheet-title">TJ Settings Tree</span>
-          <button class="icon-btn btn-close-modal">✕</button>
+    <!-- ====================================================================
+         BOTTOM POPUP MENU DRAWER (Screenshots 4 & 5 - Brand Header & Options)
+         ==================================================================== -->
+    <div class="menu-drawer-backdrop" id="menuDrawerBackdrop">
+      <div class="menu-drawer-sheet" id="menuDrawerSheet">
+        <!-- TJ Brand Identity (User Requested: Replaces old Poweramp branding) -->
+        <div class="menu-brand-header">
+          <div class="brand-logotype">TJ AUDIO PLAYER</div>
+          <div class="brand-full-version">Full Version</div>
+          <div class="brand-owner">Dinesh Elumalai • Permanent License</div>
         </div>
-        <div class="sheet-body" id="settingsTreeList">
-          <!-- 10 Categories generated dynamically -->
-        </div>
-      </div>
-    </div>
 
-    <!-- Audio Info Specs Modal -->
-    <div class="modal-overlay" id="modalAudioInfo">
-      <div class="sheet-content">
-        <div class="sheet-header">
-          <span class="sheet-title">Technical Audio Specs</span>
-          <button class="icon-btn btn-close-modal">✕</button>
-        </div>
-        <div class="sheet-body" id="audioSpecsBody">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Context Menu Modal -->
-    <div class="modal-overlay" id="modalContextMenu">
-      <div class="sheet-content">
-        <div class="sheet-header">
-          <span class="sheet-title" id="contextTitle">Track Actions</span>
-          <button class="icon-btn btn-close-modal">✕</button>
-        </div>
-        <div class="sheet-body" id="contextActionsList">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </div>
-
-    <!-- Fullscreen Visualizer Modal -->
-    <div class="modal-overlay" id="modalVisualizer">
-      <div class="sheet-content sheet-fullscreen" style="background:#0a0614; display:flex; flex-direction:column; padding:0; height:100%; border-radius:0;">
-        <div class="sheet-header" style="padding:14px 18px; border-bottom:1px solid rgba(139,92,246,0.2);">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="sheet-title">60FPS Visualizer</span>
-            <span class="tech-info-strip" id="visModeBadge" style="cursor:pointer;" title="Tap to switch mode">Neon Spectrum</span>
+        <div class="menu-drawer-items">
+          <div class="menu-item" id="menuOptSettings">
+            <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            <span>Settings</span>
           </div>
-          <button class="icon-btn btn-close-modal" id="btnCloseVisualizer">✕</button>
-        </div>
-        <div style="flex:1; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
-          <canvas id="fullscreenVisualizerCanvas" style="width:100%; height:100%; display:block;"></canvas>
-          <div style="position:absolute; bottom:20px; display:flex; gap:12px; z-index:10;">
-            <button class="subtab-chip active" id="btnCycleVisMode" style="background:rgba(18,14,36,0.9); border:1px solid #06b6d4; color:#06b6d4; padding:8px 18px; font-weight:600; font-size:0.85rem; border-radius:20px; cursor:pointer;">
-              ⇄ Switch Visualizer Mode
-            </button>
+          <div class="menu-item" id="menuOptEqualizer">
+            <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M4 18h2V6H4v12zm4 4h2V2H8v20zm4-8h2v-4h-2v4zm4 6h2V4h-2v16zm4-10h2v-4h-2v4z"/></svg>
+            <span>Equalizer</span>
+          </div>
+          <div class="menu-item" id="menuOptChangelog">
+            <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M3 12l4-4 4 8 4-6 4 4"/></svg>
+            <span>Changelog</span>
+          </div>
+          <div class="menu-item" id="menuOptHelp">
+            <svg class="menu-item-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 .88-.36 1.68-.93 2.25z"/></svg>
+            <span>Help & Ownership</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- About Modal -->
-    <div class="modal-overlay" id="modalAbout">
-      <div class="sheet-content">
-        <div class="sheet-header">
-          <span class="sheet-title">About TJ Audio Player</span>
-          <button class="icon-btn btn-close-modal">✕</button>
+    <!-- ====================================================================
+         EQ PRESETS MODAL POPOVER (Screenshot 9)
+         ==================================================================== -->
+    <div class="modal-backdrop" id="modalPresetBackdrop">
+      <div class="preset-dialog-card">
+        <div class="preset-search-row">
+          <svg class="preset-search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" id="presetSearchInput" class="preset-search-field" placeholder="Search">
+          <button class="preset-close-btn" id="btnClosePresetModal">✕</button>
         </div>
-        <div class="sheet-body" style="text-align:center; padding:20px 10px;">
-          <img src="assets/tj_logo.png" alt="TJ Logo" style="width:72px; height:72px; object-fit:contain; margin-bottom:12px; filter:drop-shadow(0 0 16px rgba(139,92,246,0.5));">
-          <h2 style="font-size:1.4rem; font-weight:800; color:#f8fafc; margin-bottom:4px;">TJ Audio Player</h2>
-          <div style="display:inline-block; background:rgba(6,182,212,0.15); border:1px solid #06b6d4; color:#06b6d4; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:18px;">
-            FULL LIFETIME EDITION • UNLOCKED
+
+        <div class="preset-chips-row">
+          <button class="preset-chip active">User</button>
+          <button class="preset-chip">Built-in</button>
+          <button class="preset-chip">AutoEq</button>
+          <button class="preset-chip">Graphic</button>
+          <button class="preset-chip">Parametric</button>
+        </div>
+
+        <div class="preset-filter-row">
+          <button class="filter-pill active">Assigned</button>
+          <button class="filter-pill">Device</button>
+          <button class="filter-pill reset-pill">✕ Reset filters</button>
+        </div>
+
+        <div class="preset-items-list" id="presetItemsList">
+          <!-- Populated with Graphic, Parametric, Bass, Bass & Treble, Rock, etc. -->
+        </div>
+
+        <div class="preset-footer-hint">
+          <span class="hint-icon">ℹ</span>
+          <span>Long press any item for the selection menu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         LIBRARY SORT ORDER MODAL (Poweramp Style)
+         ==================================================================== -->
+    <div class="modal-backdrop" id="modalSortBackdrop">
+      <div class="preset-dialog-card sort-dialog-card">
+        <div class="preset-search-row">
+          <span style="font-weight: 700; color: #ffffff; font-size: 1rem;">Sort Order</span>
+          <button class="preset-close-btn" id="btnCloseSortModal">✕</button>
+        </div>
+        <div class="sort-items-list" id="sortItemsList">
+          <div class="sort-row-item active" data-sort="title_asc">
+            <span>By Title (A to Z)</span>
+            <span class="sort-check">✓</span>
           </div>
-          
-          <div style="background:rgba(26,21,50,0.6); border:1px solid rgba(139,92,246,0.25); border-radius:12px; padding:16px; text-align:left; font-size:0.85rem; display:flex; flex-direction:column; gap:10px;">
-            <div><strong style="color:#8b5cf6;">Owner & Developer:</strong> <span style="color:#f8fafc;">Dinesh Elumalai</span></div>
-            <div><strong style="color:#8b5cf6;">Registered Email:</strong> <span style="color:#06b6d4;">dineshelumalai2006@gmail.com</span></div>
-            <div><strong style="color:#8b5cf6;">License:</strong> <span style="color:#10b981;">Permanent Full Version (No 30-Day Expiry)</span></div>
-            <div><strong style="color:#8b5cf6;">Application ID:</strong> <span style="color:#f8fafc; font-family:monospace;">com.tj.audioplayer</span></div>
-            <div><strong style="color:#8b5cf6;">Audio Core:</strong> <span style="color:#f8fafc;">64-bit Floating Point DSP & AndroidX Media3</span></div>
-            <div><strong style="color:#8b5cf6;">Features:</strong> <span style="color:#94a3b8;">20-Band Biquad EQ, Rotary Knobs, 60FPS Visualizers, Swipe Gestures, Local Scanner</span></div>
+          <div class="sort-row-item" data-sort="title_desc">
+            <span>By Title (Z to A)</span>
+            <span class="sort-check"></span>
+          </div>
+          <div class="sort-row-item" data-sort="artist_asc">
+            <span>By Artist</span>
+            <span class="sort-check"></span>
+          </div>
+          <div class="sort-row-item" data-sort="album_asc">
+            <span>By Album</span>
+            <span class="sort-check"></span>
+          </div>
+          <div class="sort-row-item" data-sort="duration_desc">
+            <span>By Duration (Longest first)</span>
+            <span class="sort-check"></span>
+          </div>
+          <div class="sort-row-item" data-sort="duration_asc">
+            <span>By Duration (Shortest first)</span>
+            <span class="sort-check"></span>
+          </div>
+          <div class="sort-row-item" data-sort="date_desc">
+            <span>Date Added (Newest first)</span>
+            <span class="sort-check"></span>
+          </div>
+          <div class="sort-row-item" data-sort="track_num">
+            <span>Track Number</span>
+            <span class="sort-check"></span>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- ====================================================================
+         FULLSCREEN 60FPS AUDIO VISUALIZER MODAL
+         ==================================================================== -->
+    <div class="visualizer-modal" id="modalVisualizer" style="display:none;">
+      <canvas id="fullscreenVisualizerCanvas" class="fs-vis-canvas"></canvas>
+      <div class="vis-hud-overlay">
+        <span class="vis-mode-title" id="visModeTitle">Neon Peak Spectrum (60 FPS)</span>
+        <div class="vis-hud-buttons">
+          <button class="hud-btn" id="btnVisModeNext">Mode ⟳</button>
+          <button class="hud-btn" id="btnVisClose">✕ Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         SLEEP TIMER MODAL (Photo 5: Dialog, Duration Dial, Play to End)
+         ==================================================================== -->
+    <div class="modal-backdrop" id="modalSleepTimerBackdrop">
+      <div class="sleep-timer-card">
+        <div class="sleep-timer-header-row">
+          <svg class="sleep-timer-icon" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+          <span class="sleep-timer-header-txt" id="sleepTimerHeaderTxt">Sleep Timer: disabled</span>
+        </div>
+
+        <div class="sleep-timer-status-title" id="sleepTimerStatusTitle">Disabled</div>
+
+        <!-- Duration Dial / Wheel with white dot (Photo 5) -->
+        <div class="sleep-timer-dial-wrapper">
+          <div class="sleep-timer-dial" id="sleepTimerDial">
+            <div class="sleep-timer-dot" id="sleepTimerDot"></div>
+          </div>
+        </div>
+
+        <!-- Quick duration pill chips -->
+        <div class="sleep-timer-chips">
+          <button class="timer-chip" data-mins="5">5 min</button>
+          <button class="timer-chip" data-mins="15">15 min</button>
+          <button class="timer-chip active" data-mins="30">30 min</button>
+          <button class="timer-chip" data-mins="45">45 min</button>
+          <button class="timer-chip" data-mins="60">60 min</button>
+          <button class="timer-chip" data-mins="90">90 min</button>
+          <button class="timer-chip" data-mins="120">120 min</button>
+        </div>
+
+        <!-- Checkbox: Play last song to end (Photo 5) -->
+        <label class="sleep-timer-chk-label">
+          <input type="checkbox" id="chkSleepTimerPlayToEnd" class="sleep-chk">
+          <span>Play last song to end</span>
+        </label>
+
+        <!-- Actions: Disable, Cancel, OK (Photo 5) -->
+        <div class="sleep-timer-actions">
+          <button class="timer-act-text" id="btnSleepDisable">Disable</button>
+          <div class="timer-act-right">
+            <button class="timer-act-text" id="btnSleepCancel">Cancel</button>
+            <button class="timer-act-pill-ok" id="btnSleepOk">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- JavaScript Entry Point -->
-  <script src="js/app.js" type="module"></script>
+  <!-- Application Logic Modules -->
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

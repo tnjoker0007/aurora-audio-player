@@ -5,6 +5,7 @@
 export class QueueManager {
   constructor() {
     this.queue = [];
+    this.priorityQueue = []; // Explicit user queue (Play Next / Enqueue)
     this.currentIndex = -1;
     this.isShuffle = false;
     this.repeatMode = "off"; // "off", "song", "all"
@@ -22,18 +23,84 @@ export class QueueManager {
     return null;
   }
 
+  // Insert tracks immediately after currently playing track (Play Next)
+  playNext(tracks) {
+    const arr = Array.isArray(tracks) ? tracks : [tracks];
+    this.priorityQueue.unshift(...arr);
+    this.notifyQueueChanged();
+  }
+
+  // Append tracks to the end of user queue
+  enqueue(tracks) {
+    const arr = Array.isArray(tracks) ? tracks : [tracks];
+    this.priorityQueue.push(...arr);
+    this.notifyQueueChanged();
+  }
+
+  getPriorityQueue() {
+    return this.priorityQueue;
+  }
+
+  removeFromPriorityQueue(index) {
+    if (index >= 0 && index < this.priorityQueue.length) {
+      this.priorityQueue.splice(index, 1);
+      this.notifyQueueChanged();
+    }
+  }
+
+  clearPriorityQueue() {
+    this.priorityQueue = [];
+    this.notifyQueueChanged();
+  }
+
+  notifyQueueChanged() {
+    const el = document.getElementById("libQueueCount");
+    if (el) {
+      el.innerText = `${this.priorityQueue.length}/${this.priorityQueue.length}`;
+    }
+    if (window.tjQueueViewUpdate) {
+      window.tjQueueViewUpdate();
+    }
+  }
+
   getNextTrack() {
-    if (this.queue.length === 0) return null;
-    
+    // 1. Repeat Current Song
     if (this.repeatMode === "song") {
       return this.getCurrentTrack();
     }
 
+    // 2. Consume from priority queue if available
+    if (this.priorityQueue.length > 0) {
+      const nextTrack = this.priorityQueue.shift();
+      this.notifyQueueChanged();
+      // Keep track in playback queue
+      if (this.currentIndex >= 0) {
+        this.queue.splice(this.currentIndex + 1, 0, nextTrack);
+        this.currentIndex++;
+      } else {
+        this.queue = [nextTrack];
+        this.currentIndex = 0;
+      }
+      return nextTrack;
+    }
+
+    if (this.queue.length === 0) return null;
+
+    // 3. Shuffle Mode
     if (this.isShuffle) {
-      this.currentIndex = Math.floor(Math.random() * this.queue.length);
+      if (this.queue.length > 1) {
+        let randIdx = Math.floor(Math.random() * this.queue.length);
+        if (randIdx === this.currentIndex) {
+          randIdx = (randIdx + 1) % this.queue.length;
+        }
+        this.currentIndex = randIdx;
+      } else {
+        this.currentIndex = 0;
+      }
       return this.queue[this.currentIndex];
     }
 
+    // 4. Sequential
     if (this.currentIndex + 1 < this.queue.length) {
       this.currentIndex++;
       return this.queue[this.currentIndex];
@@ -53,13 +120,11 @@ export class QueueManager {
     return this.queue[0];
   }
 
-  addToQueue(track) {
-    this.queue.push(track);
-  }
-
   clearQueue() {
     this.queue = [];
+    this.priorityQueue = [];
     this.currentIndex = -1;
+    this.notifyQueueChanged();
   }
 
   toggleShuffle() {

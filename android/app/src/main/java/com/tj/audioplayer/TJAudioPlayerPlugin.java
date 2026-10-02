@@ -5,12 +5,14 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import java.io.File;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -22,7 +24,8 @@ import com.getcapacitor.annotation.PermissionCallback;
         name = "TJAudioPlayer",
         permissions = {
                 @Permission(strings = {Manifest.permission.READ_MEDIA_AUDIO}, alias = "media_audio"),
-                @Permission(strings = {Manifest.permission.READ_EXTERNAL_STORAGE}, alias = "storage")
+                @Permission(strings = {Manifest.permission.READ_EXTERNAL_STORAGE}, alias = "storage"),
+                @Permission(strings = {Manifest.permission.POST_NOTIFICATIONS}, alias = "notifications")
         }
 )
 public class TJAudioPlayerPlugin extends Plugin {
@@ -38,6 +41,11 @@ public class TJAudioPlayerPlugin extends Plugin {
             TJPlaybackService.LocalBinder binder = (TJPlaybackService.LocalBinder) service;
             playbackService = binder.getService();
             isBound = true;
+            if (playbackService != null) {
+                playbackService.setPlaybackListener(() -> {
+                    notifyListeners("trackEnded", new JSObject());
+                });
+            }
         }
 
         @Override
@@ -84,19 +92,20 @@ public class TJAudioPlayerPlugin extends Plugin {
 
     @PluginMethod
     public void checkPermissions(PluginCall call) {
+        boolean granted = false;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (getPermissionState("media_audio") == com.getcapacitor.PermissionState.GRANTED) {
-                JSObject ret = new JSObject();
-                ret.put("granted", true);
-                call.resolve(ret);
-            } else {
-                requestPermissionForAlias("media_audio", call, "permissionCallback");
-            }
+            granted = (getContext().checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED);
         } else {
-            if (getPermissionState("storage") == com.getcapacitor.PermissionState.GRANTED) {
-                JSObject ret = new JSObject();
-                ret.put("granted", true);
-                call.resolve(ret);
+            granted = (getContext().checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        }
+
+        if (granted) {
+            JSObject ret = new JSObject();
+            ret.put("granted", true);
+            call.resolve(ret);
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                requestPermissionForAlias("media_audio", call, "permissionCallback");
             } else {
                 requestPermissionForAlias("storage", call, "permissionCallback");
             }
@@ -105,8 +114,14 @@ public class TJAudioPlayerPlugin extends Plugin {
 
     @PermissionCallback
     private void permissionCallback(PluginCall call) {
+        boolean granted = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            granted = (getContext().checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        } else {
+            granted = (getContext().checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+        }
         JSObject ret = new JSObject();
-        ret.put("granted", true);
+        ret.put("granted", granted);
         call.resolve(ret);
     }
 
@@ -116,6 +131,47 @@ public class TJAudioPlayerPlugin extends Plugin {
             JSArray tracks = TJMediaScanner.scanLocalAudio(getContext());
             JSObject ret = new JSObject();
             ret.put("tracks", tracks);
+            call.resolve(ret);
+        }).start();
+    }
+
+    @PluginMethod
+    public void getArtwork(PluginCall call) {
+        String uriStr = call.getString("uri");
+        String dataPath = call.getString("dataPath");
+        long albumId = call.getData().optLong("albumId", -1L);
+        String trackId = call.getString("id");
+
+        new Thread(() -> {
+            File cacheDir = new File(getContext().getCacheDir(), "albumart");
+            long id = -1;
+            if (trackId != null && trackId.startsWith("native_")) {
+                try { id = Long.parseLong(trackId.substring(7)); } catch (Exception ignored) {}
+            } else if (trackId != null) {
+                try { id = Long.parseLong(trackId); } catch (Exception ignored) {}
+            }
+
+            File trkFile = id >= 0 ? new File(cacheDir, "trk_" + id + ".jpg") : null;
+            JSObject ret = new JSObject();
+
+            if (trkFile != null && trkFile.exists() && trkFile.length() > 0) {
+                ret.put("artworkPath", trkFile.getAbsolutePath());
+                call.resolve(ret);
+                return;
+            }
+
+            Uri contentUri = (uriStr != null && !uriStr.isEmpty()) ? Uri.parse(uriStr) : null;
+            if (trkFile != null) {
+                String extracted = TJMediaScanner.extractArtworkToFile(getContext(), contentUri, dataPath, albumId, trkFile);
+                if (extracted != null) {
+                    ret.put("artworkPath", extracted);
+                    call.resolve(ret);
+                    return;
+                }
+            }
+
+            String artwork = TJMediaScanner.extractArtworkAsBase64(getContext(), contentUri, dataPath, albumId);
+            ret.put("artwork", artwork);
             call.resolve(ret);
         }).start();
     }

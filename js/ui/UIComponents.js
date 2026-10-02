@@ -3,25 +3,90 @@
    ========================================================================== */
 
 export class UIComponents {
+  static getLogoPath() {
+    return "assets/tj_logo.png";
+  }
+
   static renderTrackArtwork(track, element) {
     if (!element) return;
     
     let artUrl = null;
-    if (track && track.artworkUrl) {
+    if (track && track.artwork) {
+      artUrl = track.artwork;
+    } else if (track && track.artworkPath) {
+      if (window.Capacitor && window.Capacitor.convertFileSrc) {
+        artUrl = window.Capacitor.convertFileSrc(track.artworkPath);
+      } else {
+        artUrl = track.artworkPath;
+      }
+    } else if (track && track.artworkUri) {
+      if (window.Capacitor && window.Capacitor.convertFileSrc) {
+        artUrl = window.Capacitor.convertFileSrc(track.artworkUri);
+      } else {
+        artUrl = track.artworkUri;
+      }
+    } else if (track && track.artworkUrl) {
       artUrl = track.artworkUrl;
     } else if (track && track.albumArt) {
       artUrl = track.albumArt;
     }
     
     if (artUrl) {
-      if (window.Capacitor && window.Capacitor.convertFileSrc && artUrl.startsWith("file://")) {
-        element.src = window.Capacitor.convertFileSrc(artUrl);
-      } else {
-        element.src = artUrl;
-      }
+      element.src = artUrl;
     } else {
-      // SVG Vinyl fallback — NEVER TJ logo as album artwork
-      element.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="%23120e24"/><circle cx="100" cy="100" r="80" fill="%230a0614" stroke="%238b5cf6" stroke-width="4"/><circle cx="100" cy="100" r="30" fill="%231a1532" stroke="%2306b6d4" stroke-width="2"/><circle cx="100" cy="100" r="8" fill="%23ec4899"/></svg>';
+      element.src = UIComponents.getLogoPath();
+      // On-demand fetch if track is on native device
+      if (track && (track.id || track.uri)) {
+        UIComponents.fetchArtLazy(track, element);
+      }
+    }
+
+    element.onerror = () => {
+      element.src = UIComponents.getLogoPath();
+    };
+  }
+
+  static _artFetchCache = new Map();
+
+  static async fetchArtLazy(track, element) {
+    const key = track.id || track.uri;
+    if (!key) return;
+    if (UIComponents._artFetchCache.has(key)) {
+      const cached = UIComponents._artFetchCache.get(key);
+      if (cached && element) {
+        element.src = cached;
+      }
+      return;
+    }
+
+    UIComponents._artFetchCache.set(key, null); // mark in-flight
+
+    try {
+      const plugin = window.TJAudioPlayer || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TJAudioPlayer);
+      if (plugin && typeof plugin.getArtwork === "function") {
+        const res = await plugin.getArtwork({
+          id: track.id ? String(track.id) : "",
+          uri: track.uri || "",
+          dataPath: track.dataPath || "",
+          albumId: track.albumId || 0
+        });
+
+        let targetSrc = null;
+        if (res && res.artworkPath) {
+          track.artworkPath = res.artworkPath;
+          targetSrc = window.Capacitor && window.Capacitor.convertFileSrc ? window.Capacitor.convertFileSrc(res.artworkPath) : res.artworkPath;
+        } else if (res && res.artwork) {
+          track.artwork = res.artwork;
+          targetSrc = res.artwork;
+        }
+
+        if (targetSrc) {
+          UIComponents._artFetchCache.set(key, targetSrc);
+          if (element) element.src = targetSrc;
+        }
+      }
+    } catch (e) {
+      // Keep TJ logo
     }
   }
 

@@ -43,6 +43,16 @@ public class TJPlaybackService extends MediaSessionService {
         }
     }
 
+    public interface PlaybackListener {
+        void onTrackEnded();
+    }
+
+    private PlaybackListener playbackListener;
+
+    public void setPlaybackListener(PlaybackListener listener) {
+        this.playbackListener = listener;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -72,6 +82,17 @@ public class TJPlaybackService extends MediaSessionService {
                 .setAudioAttributes(audioAttributes, true)
                 .setHandleAudioBecomingNoisy(true)
                 .build();
+
+        player.addListener(new androidx.media3.common.Player.Listener() {
+            @Override
+            public void onPlaybackStateChanged(int playbackState) {
+                if (playbackState == androidx.media3.common.Player.STATE_ENDED) {
+                    if (playbackListener != null) {
+                        playbackListener.onTrackEnded();
+                    }
+                }
+            }
+        });
 
         mediaSession = new MediaSession.Builder(this, player).build();
     }

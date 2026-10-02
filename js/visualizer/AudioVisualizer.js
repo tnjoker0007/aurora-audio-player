@@ -35,6 +35,10 @@ export class AudioVisualizer {
     return this.modeDisplayName;
   }
 
+  nextMode() {
+    return this.cycleMode();
+  }
+
   setMode(modeName) {
     const idx = this.modes.indexOf(modeName);
     if (idx !== -1) this.modeIndex = idx;

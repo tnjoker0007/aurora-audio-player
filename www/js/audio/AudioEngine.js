@@ -4,9 +4,6 @@
 
 export class AudioEngine {
   constructor() {
-    this.isCapacitor = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TJAudioPlayer);
-    this.plugin = this.isCapacitor ? window.Capacitor.Plugins.TJAudioPlayer : null;
-    
     this.isPlaying = false;
     this.currentPosition = 0;
     this.duration = 0;
@@ -18,10 +15,23 @@ export class AudioEngine {
     this.initNativeListeners();
   }
 
+  get isCapacitor() {
+    return !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TJAudioPlayer);
+  }
+
+  get plugin() {
+    return window.Capacitor?.Plugins?.TJAudioPlayer || null;
+  }
+
   initNativeListeners() {
-    if (this.isCapacitor && this.plugin) {
-      this.plugin.addListener("outputRouteChanged", (routeInfo) => {
+    const p = this.plugin;
+    if (p && p.addListener) {
+      p.addListener("outputRouteChanged", (routeInfo) => {
         console.log("[AudioEngine] Output route changed:", routeInfo);
+      });
+      p.addListener("trackEnded", () => {
+        console.log("[AudioEngine] Native trackEnded received");
+        window.dispatchEvent(new CustomEvent("tj-track-ended"));
       });
     }
   }
@@ -100,6 +110,12 @@ export class AudioEngine {
     }
   }
 
+  async setNativeEQEnabled(enabled) {
+    if (this.isCapacitor && this.plugin) {
+      await this.plugin.setNativeDSPEnabled({ enabled });
+    }
+  }
+
   async setNativeABMode(bypass) {
     if (this.isCapacitor && this.plugin) {
       await this.plugin.setNativeABMode({ bypass });
@@ -118,14 +134,16 @@ export class AudioEngine {
     }
   }
 
-  async setNativeBass(gainDb, cutoff = 80.0) {
+  async setNativeBass(gainPct, cutoff = 80.0) {
     if (this.isCapacitor && this.plugin) {
+      const gainDb = (Math.max(0, Math.min(100, gainPct)) / 100.0) * 12.0;
       await this.plugin.setNativeBass({ gainDb, cutoff });
     }
   }
 
-  async setNativeTreble(gainDb, cutoff = 10000.0) {
+  async setNativeTreble(gainPct, cutoff = 10000.0) {
     if (this.isCapacitor && this.plugin) {
+      const gainDb = (Math.max(0, Math.min(100, gainPct)) / 100.0) * 12.0;
       await this.plugin.setNativeTreble({ gainDb, cutoff });
     }
   }
@@ -140,6 +158,22 @@ export class AudioEngine {
     if (this.isCapacitor && this.plugin) {
       await this.plugin.setNativeBalance({ balancePct });
     }
+  }
+
+  async getArtwork(track) {
+    if (this.isCapacitor && this.plugin && track) {
+      try {
+        return await this.plugin.getArtwork({
+          id: track.id ? String(track.id) : "",
+          uri: track.uri || "",
+          dataPath: track.dataPath || "",
+          albumId: track.albumId || 0
+        });
+      } catch (e) {
+        console.warn("[AudioEngine] getArtwork failed:", e);
+      }
+    }
+    return { artwork: null };
   }
 
   async getAudioSpecs() {

@@ -5,3 +5,7 @@ android/app/build/
 .gradle/
 build/
 *.dex
+
+*.apk
+*.idsig
+node_modules/
